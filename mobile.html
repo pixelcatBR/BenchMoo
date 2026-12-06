@@ -297,9 +297,15 @@ function multiplicar(){
   if(n===0){finalizar("as vacas acabaram antes de bater o limite");return}
   logNivel(n);
   const g=gargalo();
-  if(g.bateu)nivelMaximo(g.nome+" chegou em "+g.valor.toFixed(0)+"% com "+n+" vacas");
-  else if(n>=CFG.MAX_SEGURANCA)finalizar("trava de segurança ("+CFG.MAX_SEGURANCA+" vacas)");
-  else spawn(Math.min(n,CFG.MAX_SEGURANCA-n));
+  if(g.bateu){nivelMaximo(g.nome+" chegou em "+g.valor.toFixed(0)+"% com "+n+" vacas");return}
+
+  // próximo número da multiplicação
+  const proximo=n*2;
+
+  // equivalente a: if proximo > MAX_SEGURANCA: encerrar_teste()
+  if(proximo>CFG.MAX_SEGURANCA){finalizar("trava de segurança ("+CFG.MAX_SEGURANCA+" vacas)");return}
+
+  spawn(proximo-n); // cria só a diferença até o próximo número
 }
 function nivelMaximo(m){S.fase="segurando";S.motivo=m;S.alvo=cows.length;S.fimHold=Date.now()+CFG.SEGURAR_MS;log("--> NÍVEL MÁXIMO: "+m)}
 
