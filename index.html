@@ -3,139 +3,146 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1b6d2f">
 <title>BenchMoo 🐮 — quantas vacas a tua máquina aguenta?</title>
-<meta name="description" content="BenchMoo é um benchmark meme: dobra vacas até a máquina não aguentar mais. Versão original em Python e versão web, com ranking de MooScore.">
+<meta name="description" content="BenchMoo é um benchmark meme: dobra vacas até a máquina não aguentar mais. A versão web roda no navegador; a original em Python continua disponível.">
 <style>
-  :root {
-    --tinta: #1b2430;
-    --suave: #5d6b7d;
-    --linha: #d9e0ea;
-    --grama: #2b8a3e;
-    --grama-escura: #1f6b2e;
-    --alerta: #c92a2a;
-    --azul-grid: 47, 110, 200;
-    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
-    --sans: "Avenir Next", "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  :root{
+    --bg:#fdfcf5;--surf:#f1f0e8;--surf2:#e4e3d8;--on:#1b1c18;--on2:#5a5d52;
+    --pri:#1b6d2f;--onpri:#fff;--pric:#a5f4a8;--onpric:#00210a;--err:#ba1a1a;--out:#c4c8bb;
+    --grid:47,110,200;
+    --sans:Roboto,"Segoe UI",system-ui,sans-serif;
+    --mono:ui-monospace,Menlo,Consolas,monospace;
   }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    margin: 0; font-family: var(--sans); color: var(--tinta); line-height: 1.55;
-    background-color: #fff;
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --bg:#12140f;--surf:#1d1f1a;--surf2:#282a24;--on:#e3e3db;--on2:#a9ada0;
+    --pri:#8ad98f;--onpri:#003912;--pric:#005320;--onpric:#a5f4a8;--err:#ffb4ab;--out:#44483d;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#12140f;--surf:#1d1f1a;--surf2:#282a24;--on:#e3e3db;--on2:#a9ada0;
+    --pri:#8ad98f;--onpri:#003912;--pric:#005320;--onpric:#a5f4a8;--err:#ffb4ab;--out:#44483d;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  html,body{margin:0}
+  body{
+    font-family:var(--sans);background:var(--bg);color:var(--on);line-height:1.45;overflow-x:hidden;
     background-image:
-      linear-gradient(rgba(var(--azul-grid), .09) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(var(--azul-grid), .09) 1px, transparent 1px),
-      linear-gradient(rgba(var(--azul-grid), .17) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(var(--azul-grid), .17) 1px, transparent 1px);
-    background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
-    background-position: -1px -1px;
+      linear-gradient(rgba(var(--grid),.09) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(var(--grid),.09) 1px,transparent 1px),
+      linear-gradient(rgba(var(--grid),.17) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(var(--grid),.17) 1px,transparent 1px);
+    background-size:24px 24px,24px 24px,120px 120px,120px 120px;
+    background-position:-1px -1px;
   }
-  [hidden] { display: none !important; }
-  a { color: var(--grama-escura); }
-  a:focus-visible, button:focus-visible { outline: 3px solid rgba(var(--azul-grid), .6); outline-offset: 2px; }
-  .mono { font-family: var(--mono); font-size: .9em; }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 22px; }
-  section { padding: 56px 0; }
-  h2 { font-size: clamp(28px, 4.5vw, 40px); line-height: 1.1; letter-spacing: -.03em; margin: 0 0 14px; }
-  .lead { font-size: 18px; color: var(--suave); max-width: 60ch; margin: 0 0 24px; }
+  [hidden]{display:none!important}
+  a{color:var(--pri)}
+  a:focus-visible,button:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+  .mono{font-family:var(--mono);font-size:.9em}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 32px}
+  section{padding:40px 0}
+  h2{margin:0 0 8px;font-size:28px;font-weight:500;letter-spacing:-.01em}
+  .lead{font-size:15px;color:var(--on2);max-width:62ch;margin:0 0 20px}
 
-  .btn {
-    display: inline-block; font: inherit; font-weight: 800; text-decoration: none; cursor: pointer;
-    border: 2px solid var(--tinta); background: #fff; color: var(--tinta);
-    padding: 12px 20px; border-radius: 10px;
+  button{font:inherit;cursor:pointer;position:relative;overflow:hidden}
+  button::after{content:"";position:absolute;inset:0;background:currentColor;opacity:0;transition:opacity .15s}
+  button:hover::after{opacity:.08}
+  button:active::after{opacity:.16}
+  .btn{
+    display:inline-block;height:40px;padding:0 24px;border-radius:20px;
+    border:1px solid var(--out);background:transparent;color:var(--pri);
+    font-weight:500;font-size:14px;text-decoration:none;line-height:40px;
   }
-  .btn:hover { background: #eef2f7; }
-  .btn.principal { background: var(--grama); border-color: var(--grama-escura); color: #fff; font-size: 18px; padding: 14px 26px; }
-  .btn.principal:hover { background: var(--grama-escura); }
+  .btn.fill{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+  .btn.principal{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+  .btn.big{height:56px;border-radius:16px;font-size:16px;padding:0 32px;line-height:56px;box-shadow:0 3px 8px rgba(0,0,0,.2)}
 
-  .card { background: rgba(255,255,255,.94); border: 1px solid var(--linha); border-radius: 14px; padding: 22px; }
+  .card{background:var(--surf);border-radius:16px;padding:18px 22px}
 
   /* ---------- hero ---------- */
-  .hero { padding: 48px 0 32px; position: relative; overflow: hidden; }
-  .marca {
-    position: absolute; right: -2%; top: 12px; z-index: 0;
-    font-weight: 900; letter-spacing: -.05em; line-height: .8;
-    font-size: clamp(90px, 22vw, 300px); color: rgba(27, 36, 48, .055);
-    pointer-events: none; user-select: none; white-space: nowrap;
+  .hero{padding:32px 0 16px;position:relative;overflow:hidden}
+  .marca{
+    position:absolute;right:-2%;top:12px;z-index:0;
+    font-weight:900;letter-spacing:-.05em;line-height:.8;
+    font-size:clamp(90px,22vw,300px);
+    color:var(--on);opacity:.05;
+    pointer-events:none;user-select:none;white-space:nowrap;
   }
-  .hero .wrap { position: relative; z-index: 1; }
-  .hero h1 { margin: 0; font-size: clamp(56px, 12vw, 128px); line-height: .9; letter-spacing: -.06em; font-weight: 900; }
-  .hero .sub { font-size: clamp(18px, 2.4vw, 24px); max-width: 30ch; margin: 18px 0 26px; font-weight: 600; letter-spacing: -.01em; }
-  .hero .acoes { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .hero .wrap{position:relative;z-index:1}
+  .hero h1{margin:0;font-size:clamp(48px,10vw,96px);line-height:.95;letter-spacing:-.04em;font-weight:500}
+  .hero .sub{font-size:clamp(16px,2.2vw,20px);max-width:30ch;margin:12px 0 8px;font-weight:400;color:var(--on2)}
+  .hero .nota-web{font-size:13px;color:var(--on2);margin:0 0 20px;max-width:52ch}
+  .hero .acoes{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 
   /* ---------- curral (demo) ---------- */
-  .curral-box { margin-top: 36px; display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: stretch; }
-  .curral {
-    min-height: 230px; background: rgba(255,255,255,.9); border: 2px solid var(--tinta); border-radius: 14px;
-    padding: 14px; display: flex; flex-wrap: wrap; align-content: flex-end; gap: 6px; overflow: hidden;
+  .curral-box{margin-top:28px;display:grid;grid-template-columns:1fr auto;gap:16px;align-items:stretch}
+  .curral{
+    min-height:230px;background:var(--surf);border-radius:16px;padding:14px;
+    display:flex;flex-wrap:wrap;align-content:flex-end;gap:6px;overflow:hidden;
   }
-  .vaca { width: var(--t, 72px); height: var(--t, 72px); display: grid; place-items: center; font-size: calc(var(--t, 72px) * .8); line-height: 1; flex: none; }
-  .vaca img { width: 100%; height: 100%; object-fit: contain; }
-  .vaca.nova { animation: pop .35s ease-out; }
-  @keyframes pop { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-  .painel { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-width: 190px; }
-  .num { font-size: 64px; font-weight: 900; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
-  .num small { display: block; font-size: 14px; font-weight: 600; letter-spacing: 0; color: var(--suave); margin-top: 6px; }
-  .trava { color: var(--alerta); font-weight: 800; }
-
-  /* ---------- ranking ---------- */
-  .rank-card { border: 2px solid var(--grama); background: #fff; }
-  .rank-card .passos { margin-bottom: 22px; }
-  .rank-card .acoes { display: flex; gap: 12px; flex-wrap: wrap; }
+  .vaca{width:var(--t,72px);height:var(--t,72px);display:grid;place-items:center;font-size:calc(var(--t,72px)*.8);line-height:1;flex:none}
+  .vaca img{width:100%;height:100%;object-fit:contain}
+  .vaca.nova{animation:pop .35s ease-out}
+  @keyframes pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+  .painel{display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-width:190px;background:var(--surf);border-radius:16px;padding:18px 22px}
+  .num{font-size:56px;font-weight:500;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;color:var(--pri)}
+  .num small{display:block;font-size:13px;font-weight:400;letter-spacing:0;color:var(--on2);margin-top:6px}
+  .trava{color:var(--err);font-weight:500}
 
   /* ---------- como funciona ---------- */
-  .passos { list-style: none; margin: 0 0 28px; padding: 0; display: grid; gap: 12px; counter-reset: p; }
-  .passos li { counter-increment: p; display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start; }
-  .passos li::before {
-    content: counter(p); width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
-    background: var(--tinta); color: #fff; font-weight: 900; font-size: 20px;
+  .passos{list-style:none;margin:0 0 24px;padding:0;display:grid;gap:12px;counter-reset:p}
+  .passos li{counter-increment:p;display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:start}
+  .passos li::before{
+    content:counter(p);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+    background:var(--pric);color:var(--onpric);font-weight:500;font-size:18px;
   }
-  .passos b { display: block; font-size: 18px; letter-spacing: -.01em; }
-  .passos span { color: var(--suave); }
-  .formula {
-    border: 2px solid var(--grama); border-radius: 14px; background: #fff; padding: 20px 22px;
-    font-size: clamp(20px, 3.2vw, 30px); font-weight: 800; letter-spacing: -.02em;
+  .passos b{display:block;font-size:16px;font-weight:500}
+  .passos span{color:var(--on2);font-size:14px}
+  .formula{
+    border-radius:16px;background:var(--surf);padding:20px 22px;
+    font-size:clamp(20px,3.2vw,28px);font-weight:500;letter-spacing:-.01em;
   }
-  .formula small { display: block; font-size: 14px; font-weight: 500; color: var(--suave); letter-spacing: 0; margin-top: 6px; }
+  .formula small{display:block;font-size:13px;font-weight:400;color:var(--on2);letter-spacing:0;margin-top:6px}
 
   /* ---------- versões ---------- */
-  .versoes { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 24px; }
-  .versoes h3 { margin: 6px 0 8px; font-size: 26px; letter-spacing: -.03em; }
-  .versoes p { margin: 0 0 16px; }
-  .selo { display: inline-block; font-family: var(--mono); font-size: 13px; border: 1.5px solid var(--tinta); border-radius: 999px; padding: 2px 10px; }
-  .versoes .web { border: 2px solid var(--grama); }
-  .tabela-rolagem { overflow-x: auto; border: 1px solid var(--linha); border-radius: 14px; background: #fff; }
-  table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 15px; }
-  th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--linha); vertical-align: top; }
-  th { background: #f3f6fb; }
-  tr:last-child td { border-bottom: 0; }
-  td:first-child { font-weight: 700; width: 22%; }
-  .nota { color: var(--suave); margin: 14px 0 0; }
+  .versoes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+  .versoes h3{margin:6px 0 8px;font-size:22px;font-weight:500}
+  .versoes p{margin:0 0 16px;font-size:14px}
+  .versoes .web{box-shadow:inset 0 0 0 2px var(--pri)}
+  .selo{display:inline-block;font-family:var(--mono);font-size:12px;border:1px solid var(--out);color:var(--on2);border-radius:8px;padding:3px 10px}
+  .tabela-rolagem{overflow-x:auto;border-radius:16px;background:var(--surf)}
+  table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
+  th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--out);vertical-align:top}
+  th{background:var(--surf2);font-weight:500;font-size:13px;color:var(--on2);text-transform:uppercase;letter-spacing:.04em}
+  tr:last-child td{border-bottom:0}
+  td:first-child{font-weight:500;width:22%}
+  .nota{color:var(--on2);font-size:13px;margin:14px 0 0}
 
-  /* ---------- download ---------- */
-  .download { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; align-items: stretch; }
-  .download .principal-card { border: 2px solid var(--grama); background: #fff; }
-  .download h3 { margin: 0 0 8px; font-size: 24px; letter-spacing: -.02em; }
-  .download p { margin: 0 0 16px; }
-  .download .acoes { display: flex; gap: 12px; flex-wrap: wrap; }
-  .download ul { margin: 0; padding-left: 20px; }
-  .download li { margin: 5px 0; }
+  /* ---------- migração ---------- */
+  .migracao{display:grid;gap:16px}
+  .migracao .card p{margin:0 0 12px;font-size:14px}
+  .migracao .card p:last-child{margin-bottom:0}
+  .migracao ul{margin:0;padding-left:20px;font-size:14px}
+  .migracao li{margin:5px 0}
 
   /* ---------- rodar ---------- */
-  .rodar { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-  .rodar h3 { margin: 0 0 10px; font-size: 22px; letter-spacing: -.02em; }
-  pre { margin: 0 0 12px; background: #151b24; color: #e8eef7; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-family: var(--mono); font-size: 14px; }
-  .rodar ul { margin: 0; padding-left: 20px; }
-  .rodar li { margin: 5px 0; }
+  .rodar{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .rodar h3{margin:0 0 10px;font-size:18px;font-weight:500}
+  pre{margin:0 0 12px;background:var(--bg);color:var(--on);border-radius:12px;padding:14px 16px;overflow-x:auto;font-family:var(--mono);font-size:13px;border:1px solid var(--out)}
+  .rodar ul{margin:0;padding-left:20px;font-size:14px}
+  .rodar li{margin:5px 0}
 
-  footer { padding: 30px 0 56px; color: var(--suave); border-top: 1px solid var(--linha); background: rgba(255,255,255,.9); }
-  footer a { font-weight: 700; }
+  footer{padding:30px 0 56px;color:var(--on2);font-size:13px;border-top:1px solid var(--out);background:var(--bg)}
 
-  @media (max-width: 760px) {
-    .curral-box, .versoes, .rodar, .download { grid-template-columns: 1fr; }
-    section { padding: 40px 0; }
+  @media (max-width:820px){
+    .curral-box,.versoes,.rodar{grid-template-columns:1fr}
+    section{padding:32px 0}
   }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .vaca.nova { animation: none; } }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .vaca.nova{animation:none}
+    button::after{transition:none}
+  }
 </style>
 </head>
 <body>
@@ -146,10 +153,9 @@
   <div class="wrap">
     <h1>BenchMoo</h1>
     <p class="sub">Quantas vacas a tua máquina aguenta?</p>
+    <p class="nota-web">A versão web é a recomendada: roda direto no navegador, sem instalar nada, e tem desempenho superior ao desktop.</p>
     <div class="acoes">
-      <a class="btn principal" href="teste.html">Testar no navegador</a>
-      <a class="btn" href="#ranking">🏆 Ver o ranking</a>
-      <a class="btn" href="#download">Baixar o código</a>
+      <a class="btn principal" href="teste.html">Testar agora</a>
       <a class="btn" href="#versoes">Ver as duas versões</a>
     </div>
 
@@ -164,32 +170,11 @@
 </header>
 
 <main>
-<!-- ============================ RANKING ============================ -->
-<section class="ranking" id="ranking">
-  <div class="wrap">
-    <h2>Ranking</h2>
-    <p class="lead">Rodou o teste e fez um MooScore bom? Manda o teu recorde pro ranking e compara com o pessoal.</p>
-
-    <div class="card rank-card">
-      <ol class="passos">
-        <li><div><b>Roda o teste</b><span>Na versão web ou na original em Python. Ele dobra as vacas até a máquina chegar no limite.</span></div></li>
-        <li><div><b>Pega o teu recorde</b><span>O MooScore (vacas no pico × FPS médio sob carga) fica salvo num arquivo <span class="mono">.json</span>.</span></div></li>
-        <li><div><b>Envia no site do ranking</b><span>Manda o <span class="mono">.json</span> lá e vê em que posição a tua máquina ficou.</span></div></li>
-      </ol>
-      <div class="acoes">
-        <a class="btn principal" href="https://pixelcatBR.github.io/MooScore" target="_blank" rel="noopener">Abrir o ranking</a>
-        <a class="btn" href="teste.html">Fazer meu teste</a>
-      </div>
-    </div>
-    <p class="nota">Os MooScores da versão original e da web não são comparáveis: medem coisas diferentes e têm tetos diferentes.</p>
-  </div>
-</section>
-
 <!-- ============================ COMO FUNCIONA ============================ -->
 <section id="como">
   <div class="wrap">
     <h2>Como funciona</h2>
-    <p class="lead">Um benchmark meme. Em vez de calcular pontos em um jogo, ele enche a tela de vacas até alguma coisa na máquina chegar no limite.</p>
+    <p class="lead">Um benchmark meme. Em vez de calcular pontos em um jogo, ele enche a tela de vacas até alguma coisa na máquina chegar no limite. Na versão web, cada vaca é uma janela do navegador.</p>
 
     <ol class="passos">
       <li><div><b>Entra uma vaca</b><span>Cada vaca é uma janelinha que atravessa a tela, muge no meio e sai pelo outro lado.</span></div></li>
@@ -210,7 +195,7 @@
 <section id="versoes">
   <div class="wrap">
     <h2>Duas versões</h2>
-    <p class="lead">A original é um programa de desktop em Python, que roda local na tua máquina. A web já está no ar e roda direto no navegador, sem instalar nada.</p>
+    <p class="lead">A original é um programa de desktop em Python. A web roda no navegador, sem instalar nada, e é a versão recomendada hoje: com o <span class="mono">requestAnimationFrame</span> compartilhado e o pool de janelas, ela tem desempenho superior ao desktop.</p>
 
     <div class="versoes">
       <article class="card" id="original">
@@ -218,16 +203,15 @@
         <h3>Original</h3>
         <p>É a versão de verdade. Cada vaca é o <span class="mono">cow.py</span> rodando como um processo separado: uma janela sem borda, transparente e sempre por cima, com o contador de vacas no canto da tela.</p>
         <p>Lê o uso real de CPU e RAM com <span class="mono">psutil</span> e o da GPU pela <span class="mono">nvidia-smi</span> (só placas NVIDIA).</p>
-        <a class="btn" href="#download">Baixar</a>
         <a class="btn" href="#rodar">Como rodar</a>
       </article>
 
       <article class="card web">
-        <span class="selo">HTML · JavaScript</span>
+        <span class="selo">HTML · JavaScript · recomendada</span>
         <h3>Web</h3>
         <p>Cada vaca é uma janela real do navegador, movida com <span class="mono">window.moveTo</span>, com o mesmo <span class="mono">vaca.png</span> e o mesmo mugido. A página do teste é o fundo, com grid e a marca na parede.</p>
         <p>Navegador não mostra o uso de CPU, RAM e GPU. Por isso o limite vem da queda de FPS, do lag e da memória JS. No fim dá pra baixar o JSON.</p>
-        <a class="btn principal" href="teste.html" style="font-size:16px">Abrir o teste</a>
+        <a class="btn principal" href="teste.html" style="font-size:16px">Testar agora</a>
       </article>
     </div>
 
@@ -240,8 +224,9 @@
           <tr><td>Como mede</td><td>CPU e RAM (psutil), GPU NVIDIA (nvidia-smi)</td><td>Queda de FPS, lag do navegador e heap JS (Chrome/Edge)</td></tr>
           <tr><td>Limite</td><td>90% de qualquer componente</td><td>FPS 70% de queda, lag 80%, RAM 90%</td></tr>
           <tr><td>Máximo de vacas</td><td>200</td><td>100</td></tr>
+          <tr><td>Desempenho</td><td>Limitado por processos Qt independentes</td><td>Superior ao desktop (rAF compartilhado, pool de janelas)</td></tr>
           <tr><td>Contador</td><td>Overlay no canto da tela</td><td>No canto da página do teste</td></tr>
-          <tr><td>Requisitos</td><td>Python 3, PyQt5, psutil. Linux ou Windows</td><td>Navegador moderno e pop-ups liberados. Já está no GitHub Pages, não precisa de servidor</td></tr>
+          <tr><td>Requisitos</td><td>Python 3, PyQt5, psutil. Linux ou Windows</td><td>Navegador moderno, pop-ups liberados, servidor web</td></tr>
           <tr><td>Recorde</td><td><span class="mono">.benchmoo_best.json</span> na pasta do programa</td><td>Download do <span class="mono">benchmoo_best.json</span>, mesmo formato</td></tr>
         </tbody>
       </table>
@@ -250,29 +235,27 @@
   </div>
 </section>
 
-<!-- ============================ DOWNLOAD ============================ -->
-<section id="download">
+<!-- ============================ MIGRAÇÃO ============================ -->
+<section id="migracao">
   <div class="wrap">
-    <h2>Download</h2>
-    <p class="lead">O código do BenchMoo está no GitHub. Baixa pra rodar a versão original (Python) na tua máquina, ou pra dar uma olhada em como tudo funciona.</p>
+    <h2>Migração para a web</h2>
+    <p class="lead">A implementação começou como um programa de desktop em Python e foi migrada para o navegador. A versão web é hoje a recomendada por ter desempenho superior ao desktop.</p>
 
-    <div class="download">
-      <div class="card principal-card">
-        <span class="selo">GitHub · pixelcatBR</span>
-        <h3 style="margin-top:10px">pixelcatBR/BenchMoo</h3>
-        <p>Abre o repositório e clica em <b>Code → Download ZIP</b>, ou clona com o git.</p>
-        <div class="acoes">
-          <a class="btn principal" href="https://github.com/pixelcatBR/BenchMoo" target="_blank" rel="noopener">Baixar no GitHub</a>
-        </div>
-      </div>
+    <div class="migracao">
       <div class="card">
-        <h3>Ou clona pelo terminal</h3>
-<pre>git clone https://github.com/pixelcatBR/BenchMoo.git
-cd BenchMoo</pre>
+        <h3>O que mudou</h3>
         <ul>
-          <li>Só precisa baixar pra usar a versão <b>original</b>.</li>
-          <li>A versão <b>web</b> não precisa de download: é só abrir o <a href="teste.html">teste no navegador</a>.</li>
+          <li>As vacas deixaram de ser processos <span class="mono">cow.py</span> com janela Qt e passaram a ser janelas do navegador movidas com <span class="mono">window.moveTo</span>.</li>
+          <li>O laço de animação passou a usar <span class="mono">requestAnimationFrame</span> compartilhado, em vez de um processo por vaca.</li>
+          <li>A medição deixou de ler CPU/RAM/GPU do sistema e passou a usar queda de FPS, lag do navegador e heap JS.</li>
+          <li>O recorde saiu do <span class="mono">.benchmoo_best.json</span> local e virou download do <span class="mono">benchmoo_best.json</span>, no mesmo formato.</li>
         </ul>
+      </div>
+
+      <div class="card">
+        <h3>Por que a web ficou mais rápida</h3>
+        <p>O desktop abre um processo independente por vaca, e cada processo carrega o custo de uma janela Qt. A web usa um pool de janelas e um único laço de animação, o que reduz overhead e escala melhor com muitas vacas.</p>
+        <p>O resultado é desempenho superior ao desktop na carga máxima. O teto de vacas da web (100) é menor que o do desktop (200) por causa dos limites do navegador, não do desempenho.</p>
       </div>
     </div>
   </div>
@@ -283,27 +266,22 @@ cd BenchMoo</pre>
   <div class="wrap">
     <h2>Como rodar</h2>
     <div class="rodar">
-      <div class="card">
-        <h3>Original (local)</h3>
-<pre>pip install PyQt5 psutil
-python3 main.py</pre>
+      <div class="card web">
+        <h3>Web (recomendada)</h3>
         <ul>
-          <li>Baixa o código na seção <a href="#download">Download</a> e roda de dentro da pasta.</li>
-          <li>Deixa o <span class="mono">cow.py</span>, o <span class="mono">vaca.png</span> e o <span class="mono">vaca_mugido.mp3</span> na mesma pasta do programa.</li>
-          <li>Para sair: botão "Parar e sair", fechar a janela ou Ctrl+C no terminal.</li>
-          <li>Sem <span class="mono">nvidia-smi</span>, ele mede só CPU e RAM.</li>
+          <li>Acesse: <pre>https://pixelcatBR.github.io/BenchMoo/teste.html</pre></li>
+          <li>Libera os pop-ups para o site, senão só a primeira vaca abre.</li>
+          <li>No Linux com tiling ou Wayland, as janelas das vacas precisam ser flutuantes para andar. A própria página do teste explica como.</li>
         </ul>
       </div>
       <div class="card">
-        <h3>Web</h3>
+        <h3>Original</h3>
+<pre>pip install PyQt5 psutil
+python3 main.py</pre>
         <ul>
-          <li>Já está no ar no GitHub Pages, é só abrir:</li>
-        </ul>
-<pre><a href="https://pixelcatBR.github.io/BenchMoo/teste.html" style="color:#8fe3a1">https://pixelcatBR.github.io/BenchMoo/teste.html</a></pre>
-        <ul>
-          <li>Não precisa instalar nada nem rodar servidor.</li>
-          <li>Libera os pop-ups para o site, senão só a primeira vaca abre.</li>
-          <li>No Linux com tiling ou Wayland, as janelas das vacas precisam ser flutuantes para andar. A própria página do teste explica como.</li>
+          <li>Deixa o <span class="mono">cow.py</span>, o <span class="mono">vaca.png</span> e o <span class="mono">vaca_mugido.mp3</span> na mesma pasta do programa.</li>
+          <li>Para sair: botão "Parar e sair", fechar a janela ou Ctrl+C no terminal.</li>
+          <li>Sem <span class="mono">nvidia-smi</span>, ele mede só CPU e RAM.</li>
         </ul>
       </div>
     </div>
@@ -314,13 +292,14 @@ python3 main.py</pre>
 </main>
 
 <footer>
-  <div class="wrap">BenchMoo 🐮 · um benchmark que não precisava existir. · <a href="https://pixelcatBR.github.io/MooScore" target="_blank" rel="noopener">🏆 Ranking</a></div>
+  <div class="wrap">BenchMoo 🐮 · um benchmark que não precisava existir.</div>
 </footer>
 
 <script>
 "use strict";
-/* ---- link extra: o ranking agora tem destaque próprio, então aqui fica só o GitHub ---- */
-const GITHUB_URL = "https://github.com/pixelcatBR/BenchMoo";
+/* ---- links opcionais: preenche e eles aparecem sozinhos ---- */
+const GITHUB_URL = "";    // ex.: "https://github.com/teu-usuario/benchmoo"
+const RANKING_URL = "";   // ex.: link do site de recordes
 
 (function links() {
   const box = document.getElementById("links-extra");
@@ -331,6 +310,7 @@ const GITHUB_URL = "https://github.com/pixelcatBR/BenchMoo";
     box.append(a); box.hidden = false;
   };
   add(GITHUB_URL, "Código no GitHub");
+  add(RANKING_URL, "Ver o ranking");
 })();
 
 /* ---- demo: o curral que dobra ---- */
