@@ -3,7 +3,7 @@
 ![BenchMoo](print.png)
 Você já imaginou fazer um benchmark com vacas? provavelmente não, por isso que eu criei o projeto! 
 
-# Como usar
+# Como testar
 
 1. Acesse:
 ```site
