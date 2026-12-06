@@ -3,6 +3,15 @@
 ![BenchMoo](print.png)
 Você já imaginou fazer um benchmark com vacas? provavelmente não, por isso que eu criei o projeto! 
 
+# Como usar
+
+1. Acesse:
+```site
+https://pixelcatbr.github.io/BenchMoo/
+```
+2. Clique em testar.
+3. Baixe o json e mande para o ranking(opicional)
+
 # MooScore
 
 Agora é possível uploadar seus resultados! tem ranking, upload e muito mais!
@@ -18,7 +27,7 @@ https://pixelcatbr.github.io/MooScore/
 O BenchMoo inclui várias funcionalidades como:
 
 - MooScore: um sistema de pontuação próprio para o site do MooScore
-- Monitoramento dos componentes: Ao chegar em 90% ele desliga
+- Monitoramento das vacas: há um limite de vacas que ao ser chegado encerra o teste.
 - contador de vacas: conta vacas, obviamente.
 - Cálculo da média: calcula a média de desempenho.
 
@@ -28,7 +37,10 @@ O monitoramento de GPU está disponível apenas para placas NVIDIA com nvidia-sm
 
 esse projeto usa a licença MIT. leia o arquivo de licença para mais detalhes.
 
-# Como Instalar
+# Versão Desktop
+
+Támbem incluímos uma versão desktop, mas ela é mais técnica então estamos migrando para a versão web, que é mais simples e compatível com a maioria dos dispositivos.
+# Como Instalar (Versão Desktop)
 
 ## Linux
 1. baixe o código fonte
