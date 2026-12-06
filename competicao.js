@@ -89,16 +89,29 @@ function htmlDuelo(d){
 /* ---- salas online (npoint) ---- */
 let SALA=null,lgDone=0,PRE=(new URLSearchParams(location.search).get("sala")||"").toUpperCase();
 const AL="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+async function fetchSalas(url,options){
+  let erro;
+  for(let tentativa=0;tentativa<2;tentativa++){
+    const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),8000);
+    try{
+      const r=await fetch(url,{...options,signal:ctl.signal});
+      if(r.status<500||tentativa===1)return r;
+      erro=new Error("HTTP "+r.status);
+    }catch(e){erro=e}
+    finally{clearTimeout(timer)}
+    if(tentativa===0)await new Promise(r=>setTimeout(r,700));
+  }
+  const detalhe=erro instanceof Error?erro.message:"erro desconhecido";
+  throw new Error("falha de conexão com o servidor de salas ("+detalhe+"). Verifique sua conexão e tente novamente.");
+}
 async function mexer(fn){
-  const r=await fetch(SALAS+"?t="+Date.now());
+  const r=await fetchSalas(SALAS+"?t="+Date.now());
   if(!r.ok)throw new Error("não consegui ler as salas (HTTP "+r.status+")");
   let d=await r.json();if(!d||typeof d!=="object"||Array.isArray(d))d={};
   d.salas=d.salas&&typeof d.salas==="object"?d.salas:{};
   const out=fn(d.salas);
   for(const c in d.salas)if(d.salas[c].fim<Date.now()-864e5)delete d.salas[c];
-  const gravar=()=>fetch(SALAS,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)});
-  let w=await gravar();
-  if(!w.ok&&w.status>=500){await new Promise(r=>setTimeout(r,1200));w=await gravar()}
+  const w=await fetchSalas(SALAS,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)});
   if(!w.ok){let t="";try{t=(await w.text()).slice(0,120)}catch{}throw new Error("falha ao gravar (HTTP "+w.status+") "+t)}
   return out;
 }
