@@ -14,7 +14,7 @@ https://pixelcatbr.github.io/BenchMoo/
 
 # MooScore
 
-Agora é possível uploadar seus resultados! tem ranking, upload e muito mais!
+É possível uploadar seus resultados! tem ranking, upload e muito mais!
 
 disponível em:
 
