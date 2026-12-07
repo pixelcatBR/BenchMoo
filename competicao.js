@@ -34,11 +34,16 @@ const fmt=n=>n>=1e6?(n/1e6).toFixed(2)+"M":n>=1e3?(n/1e3).toFixed(1)+"k":Math.ro
 const kn=s=>String(s.name||"Anônimo").trim().toLowerCase();
 const threads=()=>navigator.hardwareConcurrency||1;
 
-/* ---- datas (fuso de Brasília, igual ao ranking) ---- */
-const BRT=()=>new Date(Date.now()-108e5);
-const hoje=()=>BRT().toISOString().slice(0,10);
-const ontem=()=>new Date(BRT().getTime()-864e5).toISOString().slice(0,10);
-function semana(){const d=BRT();d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()-d.getUTCDay());return d.toISOString().slice(0,10)}
+/* ---- datas (fuso de Brasília, IGUAL ao weekKey do index.html) ---- */
+const TZ_OFFSET_MS=-3*3600*1000;
+const DAY_MS=86400000;
+
+function semana(){
+  const d = new Date(Date.now() + TZ_OFFSET_MS);
+  d.setUTCHours(0, 0, 0, 0);
+  d.setUTCDate(d.getUTCDate() - d.getUTCDay());
+  return d.toISOString().slice(0, 10);
+}
 const dm=d=>String(d.getUTCDate()).padStart(2,"0")+"/"+String(d.getUTCMonth()+1).padStart(2,"0");
 
 /* ---- perfil local ---- */
@@ -204,7 +209,7 @@ function renderRank(){
   const el=q("#moo-rank");if(!el)return;
   if(RK===null){el.textContent="Buscando pontuações no pasto…";return}
   if(RK===false){el.textContent="Ranking oficial indisponível agora.";return}
-  const wk=semana(),ini=new Date(wk+"T00:00:00Z"),fim=ini.getTime()+7*864e5+108e5-Date.now();
+  const wk=semana(),ini=new Date(wk+"T00:00:00Z"),fim=ini.getTime()+7*864e5+TZ_OFFSET_MS-Date.now();
   const d=Math.floor(fim/864e5),h=Math.floor(fim%864e5/36e5),m=Math.floor(fim%36e5/6e4);
   const L=melhores(RK.scores.filter(s=>s.week===wk)),eu=P.nome?L.findIndex(s=>kn(s)===P.nome.toLowerCase())+1:0;
   const T=melhores(RK.scores.filter(s=>s.platform==="desktop")).slice(0,3);
@@ -223,7 +228,9 @@ async function enviarRank(){
   st.textContent="⏳ Enviando…";
   const nav=navigator,e={name:nm,score:Math.round(rec.score),fps_medio:Number(rec.fps_medio.toFixed(1)),vacas:rec.vacas,gargalo:rec.gargalo,
     cpu:(nav.hardwareConcurrency||"?")+" threads",gpu:gpuNome()||"",ram:nav.deviceMemory?"≈ "+nav.deviceMemory+" GB":"",
-    platform:PLATFORM,week:semana(),timestamp:new Date().toISOString(),raw:{fonte:"benchmoo-"+PLATFORM+"-web"}};
+    platform:PLATFORM,
+    week:semana(),                                    /* <-- CORREÇÃO: inclui a semana */
+    timestamp:new Date().toISOString(),raw:{fonte:"benchmoo-"+PLATFORM+"-web"}};
   try{
     const r=await fetch(NPOINT+"?t="+Date.now());
     if(!r.ok)throw new Error("não consegui ler o ranking (HTTP "+r.status+")");
@@ -314,7 +321,6 @@ function renderMenu(){
 /* ---- CSS injetado (adaptativo) ---- */
 const css=document.createElement("style");
 css.textContent=`
-/* base (desktop, mantém o original) */
 #resultado{max-height:92vh;overflow:auto}
 .moo-bar{height:10px;border-radius:5px;background:var(--surf2,var(--surf));overflow:hidden;margin:6px 0}
 .moo-bar i{display:block;height:100%;background:var(--pri)}
@@ -330,26 +336,12 @@ css.textContent=`
 @keyframes mooP{50%{transform:scale(1.04)}}
 @media (prefers-reduced-motion:reduce){#moo-online{animation:none}}
 #moo-modal{z-index:11;max-height:90vh;overflow:auto}#moo-scrim{z-index:10}
-
-/* ---- mobile ---- */
 html[data-moo-device="mobile"] .moo-in{height:44px;font-size:16px;margin:6px 0}
 html[data-moo-device="mobile"] .moo-box{padding:12px 14px;font-size:15px;border-radius:14px}
-html[data-moo-device="mobile"] #moo-rank ol,
-html[data-moo-device="mobile"] .moo-box ol{font-size:15px}
-html[data-moo-device="mobile"] #moo-online{
-  position:static;width:100%;height:48px;margin:8px 0 0;
-  animation:none;box-shadow:none;padding:0 18px;border-radius:14px;
-}
-html[data-moo-device="mobile"] #moo-modal{
-  left:0;right:0;bottom:0;top:auto;max-width:100%;
-  border-radius:24px 24px 0 0;
-  padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));
-  max-height:90vh;overflow:auto;
-}
-html[data-moo-device="mobile"] #moo-modal .acoes{
-  position:sticky;bottom:0;background:var(--bg);
-  padding-top:12px;margin-top:12px;margin-bottom:-8px;
-}
+html[data-moo-device="mobile"] #moo-rank ol,html[data-moo-device="mobile"] .moo-box ol{font-size:15px}
+html[data-moo-device="mobile"] #moo-online{position:static;width:100%;height:48px;margin:8px 0 0;animation:none;box-shadow:none;padding:0 18px;border-radius:14px;}
+html[data-moo-device="mobile"] #moo-modal{left:0;right:0;bottom:0;top:auto;max-width:100%;border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));max-height:90vh;overflow:auto;}
+html[data-moo-device="mobile"] #moo-modal .acoes{position:sticky;bottom:0;background:var(--bg);padding-top:12px;margin-top:12px;margin-bottom:-8px;}
 html[data-moo-device="mobile"] .moo-row{flex-direction:column;gap:6px}
 html[data-moo-device="mobile"] .moo-row .moo-in{min-width:0}
 html[data-moo-device="mobile"] .moo-row .btn{width:100%}
@@ -375,7 +367,6 @@ if(!IS_MOBILE){
   const ini=q("#iniciar");
   if(ini)ini.after(hb);
 }
-/* no mobile o botão já existe dentro do card #moo-comp (data-a="online") */
 
 if(!IS_MOBILE){
   document.addEventListener("keydown",e=>{
@@ -402,7 +393,7 @@ function fecharOnline(){
   if(IS_MOBILE)document.body.style.overflow="";
 }
 
-/* ---- containers dos cards: desktop usa .grade .col, mobile usa main ---- */
+/* ---- containers dos cards ---- */
 (function montaCards(){
   const s1=document.createElement("section"),s2=document.createElement("section");
   s1.className=s2.className="card";s1.id="moo-perfil";s2.id="moo-comp";
