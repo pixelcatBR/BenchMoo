@@ -1,7 +1,8 @@
-/* BenchMoo · extras de competição (desktop + mobile) v3
-   Salas online por código (duelo/torneio) sincronizadas pelo npoint, ranking oficial,
+/* BenchMoo · extras de competição (desktop + mobile) v4
+   Salas online por código (duelo/torneio) sincronizadas pelo npoint,
    níveis, conquistas, desafio diário e sequência. Carregue DEPOIS do script principal.
-   Detecta mobile automaticamente e adapta CSS/comportamento. */
+   Detecta mobile automaticamente e adapta CSS/comportamento.
+   NOTA: ranking oficial (Weekly) removido — apenas salas online permanecem. */
 (function(){
 "use strict";
 
@@ -12,7 +13,7 @@
 const SALAS_ID="c358cb12743acfaec440";
 
 const SALAS="https://api.npoint.io/"+SALAS_ID,SALAS_OK=!/COLE_AQUI/.test(SALAS_ID);
-const NPOINT="https://api.npoint.io/28efdb27cdf0bb21651c",KEY="benchmoo_perfil",SITE="https://pixelcatBR.github.io/MooScore";
+const KEY="benchmoo_perfil";
 const TIT=["Bezerro","Novilha","Vaca Leiteira","Vaca Campeã","Touro","Touro Mecânico","Lenda do Pasto"];
 const IC={desktop:"🖥️",web:"🌐",mobile:"📱"};
 
@@ -34,17 +35,10 @@ const fmt=n=>n>=1e6?(n/1e6).toFixed(2)+"M":n>=1e3?(n/1e3).toFixed(1)+"k":Math.ro
 const kn=s=>String(s.name||"Anônimo").trim().toLowerCase();
 const threads=()=>navigator.hardwareConcurrency||1;
 
-/* ---- datas (fuso de Brasília, IGUAL ao weekKey do index.html) ---- */
-const TZ_OFFSET_MS=-3*3600*1000;
-const DAY_MS=86400000;
-
-function semana(){
-  const d = new Date(Date.now() + TZ_OFFSET_MS);
-  d.setUTCHours(0, 0, 0, 0);
-  d.setUTCDate(d.getUTCDate() - d.getUTCDay());
-  return d.toISOString().slice(0, 10);
-}
-const dm=d=>String(d.getUTCDate()).padStart(2,"0")+"/"+String(d.getUTCMonth()+1).padStart(2,"0");
+/* ---- datas (fuso de Brasília) ---- */
+const BRT=()=>new Date(Date.now()-108e5);
+const hoje=()=>BRT().toISOString().slice(0,10);
+const ontem=()=>new Date(BRT().getTime()-864e5).toISOString().slice(0,10);
 
 /* ---- perfil local ---- */
 const P0={id:"",nome:"",xp:0,runs:[],conq:{},streak:{ult:"",n:0},duelos:{v:0,d:0,e:0},diario:{dia:"",ok:false},sala:"",cont:[]};
@@ -68,7 +62,6 @@ const CONQ=[
 ["streak3","🔥","Rotina de ordenha","3 dias seguidos jogando",r=>P.streak.n>=3],
 ["duelista","⚔️","Duelista","Termine um duelo",r=>r.duelo],
 ["vencedor","🏆","Vencedor","Vença um duelo online",r=>r.venceu],
-["oficial","🌐","Fazendeiro oficial","Envie ao ranking oficial",r=>r.enviou],
 ["nv4","⭐","Touro de respeito","Chegue ao nível 4",r=>nivel(P.xp)>=4]];
 function ganhar(ctx){
   const novas=CONQ.filter(c=>!P.conq[c[0]]&&c[4](ctx));
@@ -197,57 +190,6 @@ function renderSala(){
   if(el._h!==h){el._h=h;el.innerHTML=h}
 }
 
-/* ---- ranking oficial (npoint) ---- */
-let RK=null;
-const norm=d=>Array.isArray(d)?{scores:d,history:[]}:{scores:d&&Array.isArray(d.scores)?d.scores:[],history:d&&Array.isArray(d.history)?d.history:[]};
-function melhores(l){const m=new Map();l.forEach(s=>{const k=kn(s);if(!m.has(k)||(s.score||0)>(m.get(k).score||0))m.set(k,s)});return[...m.values()].sort((a,b)=>(b.score||0)-(a.score||0))}
-async function carregaRank(){
-  try{const r=await fetch(NPOINT+"?t="+Date.now());if(!r.ok)throw 0;RK=norm(await r.json())}catch{RK=false}
-  renderRank();
-}
-function renderRank(){
-  const el=q("#moo-rank");if(!el)return;
-  if(RK===null){el.textContent="Buscando pontuações no pasto…";return}
-  if(RK===false){el.textContent="Ranking oficial indisponível agora.";return}
-  const wk=semana(),ini=new Date(wk+"T00:00:00Z"),fim=ini.getTime()+7*864e5+TZ_OFFSET_MS-Date.now();
-  const d=Math.floor(fim/864e5),h=Math.floor(fim%864e5/36e5),m=Math.floor(fim%36e5/6e4);
-  const L=melhores(RK.scores.filter(s=>s.week===wk)),eu=P.nome?L.findIndex(s=>kn(s)===P.nome.toLowerCase())+1:0;
-  const T=melhores(RK.scores.filter(s=>s.platform==="desktop")).slice(0,3);
-  el.innerHTML=`<p><b>🏆 Weekly ${dm(ini)} a ${dm(new Date(ini.getTime()+6*864e5))}</b> · termina em ${d>0?d+"d "+h+"h":h+"h "+m+"min"} · ${L.length>=2?"✅ válido":"⚠️ precisa de 2+ jogadores"}</p>
-  <ol>${L.slice(0,5).map(s=>`<li>${esc(s.name||"Anônimo")} — ${fmt(s.score||0)} <small>${IC[s.platform]||""}</small></li>`).join("")||"<li>Ninguém enviou ainda. Seja o primeiro!</li>"}</ol>
-  ${eu?`<p class="moo-s">Tua posição no Weekly: #${eu}</p>`:""}
-  <p class="moo-s"><b>🖥️ Top Desktop:</b> ${T.map((s,i)=>(i+1)+". "+esc(s.name||"Anônimo")+" "+fmt(s.score||0)).join(" · ")||"—"}</p>
-  <p class="moo-s"><a href="${SITE}" target="_blank" rel="noopener" style="color:var(--pri)">Ver ranking completo</a></p>`;
-}
-async function enviarRank(){
-  const st=q("#moo-st"),nm=(q("#moo-nome2").value||"").trim();
-  if(!nm){st.textContent="⚠️ Digite seu nome antes de enviar";return}
-  setNome(nm);
-  let rec;try{rec=JSON.parse(jsonRecorde())}catch{}
-  if(!rec||!(rec.score>0)||Math.abs(rec.score-rec.vacas*rec.fps_medio)>Math.max(2,rec.score*.02)){st.textContent="❌ Resultado inválido, rode o teste de novo";return}
-  st.textContent="⏳ Enviando…";
-  const nav=navigator,e={name:nm,score:Math.round(rec.score),fps_medio:Number(rec.fps_medio.toFixed(1)),vacas:rec.vacas,gargalo:rec.gargalo,
-    cpu:(nav.hardwareConcurrency||"?")+" threads",gpu:gpuNome()||"",ram:nav.deviceMemory?"≈ "+nav.deviceMemory+" GB":"",
-    platform:PLATFORM,
-    week:semana(),                                    /* <-- CORREÇÃO: inclui a semana */
-    timestamp:new Date().toISOString(),raw:{fonte:"benchmoo-"+PLATFORM+"-web"}};
-  try{
-    const r=await fetch(NPOINT+"?t="+Date.now());
-    if(!r.ok)throw new Error("não consegui ler o ranking (HTTP "+r.status+")");
-    const d=norm(await r.json());
-    if(d.scores.some(s=>kn(s)===nm.toLowerCase()&&s.score===e.score&&s.week===e.week)){st.textContent="✅ Esse resultado já está no ranking desta semana.";return}
-    d.scores.push(e);d.scores.sort((a,b)=>(b.score||0)-(a.score||0));
-    const w=await fetch(NPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({scores:d.scores,history:d.history})});
-    if(!w.ok)throw new Error("HTTP "+w.status);
-    RK=d;renderRank();
-    const pw=melhores(d.scores.filter(s=>s.week===e.week)).findIndex(s=>kn(s)===nm.toLowerCase())+1;
-    const pd=melhores(d.scores.filter(s=>s.platform===PLATFORM)).findIndex(s=>kn(s)===nm.toLowerCase())+1;
-    st.textContent="✅ Enviado! Posição: #"+pw+" no Weekly · #"+pd+" no "+PLATFORM;
-    const novas=ganhar({enviou:true});saveP();renderMenu();
-    if(novas.length)snack(novas.map(c=>c[1]+" "+c[2]).join(" · ")+" desbloqueada!");
-  }catch(err){st.textContent="❌ Falha ao enviar: "+err.message}
-}
-
 /* ---- depois de cada teste ---- */
 function aposTeste(s){
   if(!s.pico)return;
@@ -280,11 +222,9 @@ function renderModal(x){
   ${x.novas.map(c=>`<div class="moo-box">${c[1]} Conquista: <b>${c[2]}</b> (+25 XP)</div>`).join("")}
   ${x.du?htmlDuelo(x.du):""}
   <p class="moo-s" id="moo-sal">${P.sala?"📡 Enviando pra sala "+P.sala+"…":""}</p>
-  <input class="moo-in" id="moo-nome2" maxlength="30" placeholder="Teu nome" value="${esc(P.nome)}">
-  <div class="moo-row"><button class="btn fill" data-a="send">🏆 Enviar ao ranking oficial</button><button class="btn tonal" data-a="online">🌐 Competir online</button></div>
-  <p class="moo-s" id="moo-st">O ranking recebe o teu melhor resultado (o mesmo do JSON).</p>`;
+  <div class="moo-row"><button class="btn tonal" data-a="online">🌐 Competir online</button></div>`;
 }
-function setNome(v){P.nome=v.trim();saveP();["#moo-nome","#moo-nome2","#moo-nome3"].forEach(i=>{const e=q(i);if(e&&e.value!==v)e.value=v})}
+function setNome(v){P.nome=v.trim();saveP();["#moo-nome","#moo-nome3"].forEach(i=>{const e=q(i);if(e&&e.value!==v)e.value=v})}
 
 /* ---- menu ---- */
 function renderMenu(){
@@ -312,15 +252,15 @@ function renderMenu(){
   <p class="moo-s">Teu nome</p><input class="moo-in" id="moo-nome" maxlength="30" placeholder="Ex: pixelcatBR" value="${esc(P.nome)}">
   <p class="moo-s" style="margin-top:8px"><b>🌐 Sala online</b>${P.sala?" · sala "+P.sala:""}</p><div class="moo-row"><button class="btn fill" data-a="online">🌐 Competir online</button></div>
   <p class="moo-s" style="margin-top:8px"><b>Duelo no mesmo PC</b></p>
-  <div class="moo-row"><input class="moo-in" id="moo-n1" maxlength="20" placeholder="Jogador 1"><input class="moo-in" id="moo-n2" maxlength="20" placeholder="Jogador 2"><button class="btn tonal" data-a="local">Duelar</button></div>
-  <div id="moo-rank" style="margin-top:10px"></div>`;
-  renderRank();renderOnline();
+  <div class="moo-row"><input class="moo-in" id="moo-n1" maxlength="20" placeholder="Jogador 1"><input class="moo-in" id="moo-n2" maxlength="20" placeholder="Jogador 2"><button class="btn tonal" data-a="local">Duelar</button></div>`;
+  renderOnline();
   const ob=q("#moo-online");if(ob)ob.textContent=P.sala?"🌐 Sala "+P.sala:"🌐 Competir online";
 }
 
 /* ---- CSS injetado (adaptativo) ---- */
 const css=document.createElement("style");
 css.textContent=`
+/* base (desktop, mantém o original) */
 #resultado{max-height:92vh;overflow:auto}
 .moo-bar{height:10px;border-radius:5px;background:var(--surf2,var(--surf));overflow:hidden;margin:6px 0}
 .moo-bar i{display:block;height:100%;background:var(--pri)}
@@ -331,17 +271,30 @@ css.textContent=`
 .moo-box .btn.text{color:var(--onpric,var(--pri));height:32px;padding:0 10px}
 .moo-in{width:100%;height:36px;border:1px solid var(--out);border-radius:8px;background:var(--bg);color:var(--on);padding:0 10px;font:inherit;margin:4px 0}
 .moo-row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.moo-row .moo-in{flex:1;min-width:110px}
-#moo-rank ol,.moo-box ol{margin:6px 0;padding-left:20px;font-size:14px}
+.moo-box ol{margin:6px 0;padding-left:20px;font-size:14px}
 #moo-online{border:0;color:#fff;background:linear-gradient(135deg,#1565c0,#8e24aa);animation:mooP 2.2s ease-in-out infinite}
 @keyframes mooP{50%{transform:scale(1.04)}}
 @media (prefers-reduced-motion:reduce){#moo-online{animation:none}}
 #moo-modal{z-index:11;max-height:90vh;overflow:auto}#moo-scrim{z-index:10}
+
+/* ---- mobile ---- */
 html[data-moo-device="mobile"] .moo-in{height:44px;font-size:16px;margin:6px 0}
 html[data-moo-device="mobile"] .moo-box{padding:12px 14px;font-size:15px;border-radius:14px}
-html[data-moo-device="mobile"] #moo-rank ol,html[data-moo-device="mobile"] .moo-box ol{font-size:15px}
-html[data-moo-device="mobile"] #moo-online{position:static;width:100%;height:48px;margin:8px 0 0;animation:none;box-shadow:none;padding:0 18px;border-radius:14px;}
-html[data-moo-device="mobile"] #moo-modal{left:0;right:0;bottom:0;top:auto;max-width:100%;border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));max-height:90vh;overflow:auto;}
-html[data-moo-device="mobile"] #moo-modal .acoes{position:sticky;bottom:0;background:var(--bg);padding-top:12px;margin-top:12px;margin-bottom:-8px;}
+html[data-moo-device="mobile"] .moo-box ol{font-size:15px}
+html[data-moo-device="mobile"] #moo-online{
+  position:static;width:100%;height:48px;margin:8px 0 0;
+  animation:none;box-shadow:none;padding:0 18px;border-radius:14px;
+}
+html[data-moo-device="mobile"] #moo-modal{
+  left:0;right:0;bottom:0;top:auto;max-width:100%;
+  border-radius:24px 24px 0 0;
+  padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));
+  max-height:90vh;overflow:auto;
+}
+html[data-moo-device="mobile"] #moo-modal .acoes{
+  position:sticky;bottom:0;background:var(--bg);
+  padding-top:12px;margin-top:12px;margin-bottom:-8px;
+}
 html[data-moo-device="mobile"] .moo-row{flex-direction:column;gap:6px}
 html[data-moo-device="mobile"] .moo-row .moo-in{min-width:0}
 html[data-moo-device="mobile"] .moo-row .btn{width:100%}
@@ -367,6 +320,7 @@ if(!IS_MOBILE){
   const ini=q("#iniciar");
   if(ini)ini.after(hb);
 }
+/* no mobile o botão já existe dentro do card #moo-comp (data-a="online") */
 
 if(!IS_MOBILE){
   document.addEventListener("keydown",e=>{
@@ -393,7 +347,7 @@ function fecharOnline(){
   if(IS_MOBILE)document.body.style.overflow="";
 }
 
-/* ---- containers dos cards ---- */
+/* ---- containers dos cards: desktop usa .grade .col, mobile usa main ---- */
 (function montaCards(){
   const s1=document.createElement("section"),s2=document.createElement("section");
   s1.className=s2.className="card";s1.id="moo-perfil";s2.id="moo-comp";
@@ -423,7 +377,6 @@ document.addEventListener("click",e=>{
   else if(a==="entrar")entrarSala();
   else if(a==="largar")largar();
   else if(a==="sair")sairSala();
-  else if(a==="send")enviarRank();
   else if(a==="online")abrirOnline();
   else if(a==="fechar")fecharOnline();
   else if(a==="slink"){
@@ -437,7 +390,7 @@ const finOrig=finalizar;
 finalizar=function(m){const ativo=S&&S.fase!=="concluido";finOrig(m);if(ativo&&S&&S.fase==="concluido")aposTeste(S)};
 
 /* ---- boot ---- */
-renderMenu();carregaRank();poll();
+renderMenu();poll();
 if(PRE)abrirOnline();
-setInterval(carregaRank,120000);setInterval(poll,3000);setInterval(renderSala,1000);
+setInterval(poll,3000);setInterval(renderSala,1000);
 })();
