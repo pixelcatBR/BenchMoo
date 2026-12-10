@@ -1,6 +1,6 @@
 # BenchMoo
 
-![BenchMoo](BenchMoo.svg)
+![BenchMoo](BenchMoo_logo.svg)
 Você já imaginou fazer um benchmark com vacas? provavelmente não, por isso que eu criei o projeto! 
 
 # Como testar
