@@ -1,0 +1,77 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 220" width="640" height="220">
+  <defs>
+    <linearGradient id="green" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#a3ff65"/>
+      <stop offset="100%" stop-color="#39b54a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Icon background -->
+  <rect x="18" y="18" width="184" height="184" rx="42"
+        fill="#101812" stroke="#39b54a" stroke-width="4"/>
+
+  <!-- Performance bars -->
+  <g fill="url(#green)">
+    <rect x="42" y="137" width="13" height="31" rx="4"/>
+    <rect x="62" y="119" width="13" height="49" rx="4"/>
+    <rect x="82" y="99" width="13" height="69" rx="4"/>
+  </g>
+
+  <!-- Cow ears -->
+  <ellipse cx="83" cy="85" rx="27" ry="17"
+           fill="#f5f5ee" transform="rotate(-30 83 85)"/>
+  <ellipse cx="157" cy="85" rx="27" ry="17"
+           fill="#f5f5ee" transform="rotate(30 157 85)"/>
+
+  <!-- Horns -->
+  <path d="M91 66 Q72 38 63 54 Q65 73 92 79Z"
+        fill="#e4d6a8"/>
+  <path d="M149 66 Q168 38 177 54 Q175 73 148 79Z"
+        fill="#e4d6a8"/>
+
+  <!-- Head -->
+  <path d="M82 76 Q120 52 158 76
+           Q173 98 162 140
+           Q151 170 120 171
+           Q89 170 78 140
+           Q67 98 82 76Z"
+        fill="#f5f5ee"/>
+
+  <!-- Spots -->
+  <path d="M87 83 Q103 70 110 88 Q108 105 91 108Z"
+        fill="#202820"/>
+  <path d="M137 119 Q155 108 159 127 Q151 143 136 138Z"
+        fill="#202820"/>
+
+  <!-- Eyes -->
+  <circle cx="103" cy="111" r="5" fill="#172019"/>
+  <circle cx="139" cy="111" r="5" fill="#172019"/>
+
+  <!-- Muzzle -->
+  <ellipse cx="121" cy="139" rx="29" ry="20"
+           fill="#efa9a2"/>
+  <ellipse cx="111" cy="138" rx="3.5" ry="5" fill="#713f43"/>
+  <ellipse cx="132" cy="138" rx="3.5" ry="5" fill="#713f43"/>
+
+  <!-- Wordmark -->
+  <text x="230" y="108"
+        font-family="Arial, sans-serif"
+        font-size="65" font-weight="900"
+        letter-spacing="-3" fill="#f1f4ef">
+    Bench<tspan fill="#55d65b">Moo</tspan>
+  </text>
+
+  <!-- Subtitle -->
+  <text x="234" y="143"
+        font-family="monospace"
+        font-size="15" letter-spacing="3"
+        fill="#8a9b8b">
+    THE COW PERFORMANCE TEST
+  </text>
+
+  <!-- Decorative line -->
+  <rect x="234" y="158" width="300" height="3" rx="2"
+        fill="#39b54a"/>
+</svg>
+    
