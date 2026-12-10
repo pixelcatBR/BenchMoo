@@ -1,0 +1,44 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="260" viewBox="0 0 700 260" fill="none">
+  <defs>
+    <style>
+      .bg { fill: #101812; }
+      .window { fill: #17251b; stroke: #315d38; stroke-width: 2; }
+      .green { fill: #39b54a; }
+      .white { fill: #f2f5f2; }
+      .muted { fill: #a5b5a7; }
+      .stroke { stroke: #39b54a; stroke-width: 2; stroke-linecap: round; }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="698" height="258" rx="18" class="bg" stroke="#315d38" stroke-width="2"/>
+
+  <!-- Window -->
+  <rect x="48" y="35" width="604" height="190" rx="12" class="window"/>
+
+  <!-- Title bar -->
+  <path d="M48 47 Q48 35 60 35 H640 Q652 35 652 47 V65 H48 Z" fill="#203b27"/>
+  <circle cx="68" cy="50" r="5" fill="#e17b70"/>
+  <circle cx="87" cy="50" r="5" fill="#d8b85c"/>
+  <circle cx="106" cy="50" r="5" fill="#39b54a"/>
+  <text x="350" y="55" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" class="muted">BenchMoo Desktop</text>
+
+  <!-- Sidebar -->
+  <rect x="48" y="65" width="145" height="160" fill="#132018"/>
+  <rect x="67" y="86" width="105" height="9" rx="4" class="green"/>
+  <rect x="67" y="110" width="82" height="7" rx="3" fill="#526a57"/>
+  <rect x="67" y="130" width="92" height="7" rx="3" fill="#526a57"/>
+  <rect x="67" y="150" width="70" height="7" rx="3" fill="#526a57"/>
+
+  <!-- Main area -->
+  <text x="218" y="96" font-family="Arial, sans-serif" font-size="19" font-weight="bold" class="white">BenchMoo</text>
+  <text x="218" y="117" font-family="Arial, sans-serif" font-size="11" class="muted">Versão Desktop</text>
+
+  <!-- Decorative terminal-like panel -->
+  <rect x="218" y="135" width="407" height="68" rx="7" fill="#0c130e" stroke="#315d38" stroke-width="1.5"/>
+  <circle cx="235" cy="153" r="3" class="green"/>
+  <path d="M249 149 L258 157 L249 165" class="stroke" fill="none"/>
+  <rect x="270" y="151" width="115" height="6" rx="3" fill="#526a57"/>
+  <rect x="235" y="176" width="185" height="6" rx="3" fill="#315d38"/>
+  <rect x="235" y="189" width="125" height="5" rx="2.5" fill="#526a57"/>
+</svg>
