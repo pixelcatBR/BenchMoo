@@ -1,0 +1,41 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="220" viewBox="0 0 700 220" fill="none">
+  <defs>
+    <style>
+      .bg { fill: #101812; }
+      .panel { fill: #17251b; stroke: #315d38; stroke-width: 1.5; }
+      .green { fill: #39b54a; }
+      .white { fill: #f2f5f2; }
+      .muted { fill: #a5b5a7; }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="698" height="218" rx="18" class="bg" stroke="#315d38" stroke-width="2"/>
+
+  <!-- Trophy -->
+  <circle cx="126" cy="105" r="75" fill="#203b27"/>
+  <path d="M98 63 H154 V102 C154 121 141 135 126 135 C111 135 98 121 98 102 Z" fill="#39b54a"/>
+  <path d="M98 76 H80 C80 98 89 109 104 110 M154 76 H172 C172 98 163 109 148 110" stroke="#39b54a" stroke-width="8" stroke-linecap="round" fill="none"/>
+  <path d="M126 135 V153 M105 158 H147" stroke="#39b54a" stroke-width="8" stroke-linecap="round"/>
+  <path d="M119 83 L126 72 L133 83 L146 85 L136 95 L138 108 L126 102 L114 108 L116 95 L106 85 Z" fill="#101812"/>
+
+  <!-- Text -->
+  <text x="230" y="69" font-family="Arial, sans-serif" font-size="29" font-weight="bold" class="white">MooScore</text>
+  <text x="230" y="96" font-family="Arial, sans-serif" font-size="14" class="muted">Pontuações e ranking do BenchMoo</text>
+
+  <!-- Ranking illustration -->
+  <rect x="230" y="117" width="420" height="27" rx="7" class="panel"/>
+  <circle cx="249" cy="130.5" r="7" class="green"/>
+  <rect x="267" y="125" width="105" height="10" rx="5" fill="#a5b5a7"/>
+  <rect x="574" y="125" width="56" height="10" rx="5" fill="#315d38"/>
+
+  <rect x="230" y="151" width="420" height="27" rx="7" class="panel"/>
+  <circle cx="249" cy="164.5" r="7" fill="#82958a"/>
+  <rect x="267" y="159" width="82" height="10" rx="5" fill="#a5b5a7"/>
+  <rect x="574" y="159" width="56" height="10" rx="5" fill="#315d38"/>
+
+  <rect x="230" y="185" width="420" height="20" rx="7" class="panel"/>
+  <circle cx="249" cy="195" r="6" fill="#82958a"/>
+  <rect x="267" y="191" width="65" height="8" rx="4" fill="#a5b5a7"/>
+  <rect x="574" y="191" width="56" height="8" rx="4" fill="#315d38"/>
+</svg>
